@@ -1,0 +1,197 @@
+<devicedata>
+  <copyright>Copyright 2026 Inspire AV. All rights reserved.</copyright>
+  <creator>Inspire AV</creator>
+  <manufacturer>Ubiquiti</manufacturer>
+  <name>UniFi Protect Camera</name>
+  <model>UniFi Protect Camera</model>
+  <created>12/11/2026 12:00 PM</created>
+  <modified>12/11/2026 12:00 PM</modified>
+  <version>1</version>
+  <control>lua_gen</control>
+  <controlmethod>ip</controlmethod>
+  <driver>DriverWorks</driver>
+  <combo>true</combo>
+  <minimum_os_version>3.3.0</minimum_os_version>
+  <search_type>c4:camera</search_type>
+  <proxies qty="1">
+    <proxy proxybindingid="5001" name="UniFi Camera" primary="True">camera</proxy>
+  </proxies>
+  <capabilities>
+    <has_pan>False</has_pan>
+    <has_pan_scan>False</has_pan_scan>
+    <has_tilt>False</has_tilt>
+    <has_tilt_scan>False</has_tilt_scan>
+    <has_zoom>False</has_zoom>
+    <has_home>False</has_home>
+    <has_night_mode>False</has_night_mode>
+    <number_presets>0</number_presets>
+    <modes>SNAPSHOT,H264,H264I</modes>
+    <address_readonly>False</address_readonly>
+    <default_http_port>80</default_http_port>
+    <default_rtsp_port>7447</default_rtsp_port>
+    <default_authentication_required>False</default_authentication_required>
+    <default_authentication_type>BASIC</default_authentication_type>
+    <requires_dynamic_stream_urls>true</requires_dynamic_stream_urls>
+    <requires_dynamic_snapshot_urls>true</requires_dynamic_snapshot_urls>
+    <dynamic_urls_use_type>MULTIPLE</dynamic_urls_use_type>
+    <show_test_url>True</show_test_url>
+  </capabilities>
+  <connections>
+    <connection>
+      <id>5001</id>
+      <facing>6</facing>
+      <connectionname>Camera</connectionname>
+      <type>2</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>CAMERA</classname>
+        </class>
+      </classes>
+    </connection>
+  </connections>
+  <config>
+    <script file="driver.lua"></script>
+    <documentation file="www/documentation.html"></documentation>
+    <properties>
+      <property>
+        <name>Driver Version</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Driver Status</name>
+        <type>STRING</type>
+        <default>Not configured</default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Protect Console IP</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>API Key</name>
+        <type>STRING</type>
+        <default></default>
+        <password>true</password>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Camera</name>
+        <type>DYNAMIC_LIST</type>
+        <default></default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Camera ID</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Snapshot Source</name>
+        <type>LIST</type>
+        <items>
+          <item>Controller Relay (API Key)</item>
+          <item>Camera Direct (Anonymous Snapshot)</item>
+        </items>
+        <default>Controller Relay (API Key)</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Snapshot Quality</name>
+        <type>LIST</type>
+        <items>
+          <item>Standard</item>
+          <item>High</item>
+        </items>
+        <default>Standard</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Camera IP (Direct Snapshot)</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Relay Port (0 = Auto)</name>
+        <type>RANGED_INTEGER</type>
+        <minimum>0</minimum>
+        <maximum>65535</maximum>
+        <default>0</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Relay Snapshot URL</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Video Transport</name>
+        <type>LIST</type>
+        <items>
+          <item>RTSP (7447)</item>
+          <item>RTSPS (7441)</item>
+        </items>
+        <default>RTSP (7447)</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Manual Stream URL</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Stream URL High</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Stream URL Medium</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Stream URL Low</name>
+        <type>STRING</type>
+        <default></default>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Debug Mode</name>
+        <type>LIST</type>
+        <items>
+          <item>Off</item>
+          <item>On</item>
+        </items>
+        <default>Off</default>
+        <readonly>false</readonly>
+      </property>
+    </properties>
+    <actions>
+      <action>
+        <name>Refresh Camera List</name>
+        <command>RefreshCameras</command>
+      </action>
+      <action>
+        <name>Refresh Stream URLs</name>
+        <command>RefreshStreams</command>
+      </action>
+      <action>
+        <name>Test Snapshot</name>
+        <command>TestSnapshot</command>
+      </action>
+    </actions>
+  </config>
+</devicedata>

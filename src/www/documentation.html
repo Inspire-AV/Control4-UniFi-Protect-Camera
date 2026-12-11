@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>UniFi Protect Camera</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;line-height:1.45;max-width:760px}h2{margin-top:1.4em}code{background:#f2f2f2;padding:1px 4px}</style>
+</head>
+<body>
+<h1>UniFi Protect Camera</h1>
+<p>Control4 camera driver for a camera adopted in UniFi Protect. It provides live video (RTSP) and snapshot thumbnails on Control4 touchscreens, the app and on-screen navigators. Each camera needs its own copy of the driver.</p>
+
+<h2>Requirements</h2>
+<ul>
+<li>Control4 OS 3.3 or later.</li>
+<li>UniFi Protect with the Integration API, which needs a recent Protect release. Create an API key on the console under <b>Settings &rarr; Control Plane &rarr; Integrations &rarr; Create API Key</b>. Copy the key when it is shown, because it is only displayed once.</li>
+<li>A static IP or DHCP reservation for the Protect console. If you use Camera Direct snapshots, the camera needs one too.</li>
+</ul>
+
+<h2>Setup</h2>
+<ol>
+<li>Add the driver, then enter <b>Protect Console IP</b> and <b>API Key</b>. The driver loads the camera list and shows a status message.</li>
+<li>Pick the camera from <b>Camera</b>. The driver reads the camera's shared RTSP streams. Any of High, Medium or Low that are not shared yet are turned on in Protect for you. The resulting URLs appear in the Stream URL properties.</li>
+<li>Choose a <b>Snapshot Source</b>:
+  <ul>
+  <li><b>Controller Relay (API Key)</b> is the default and needs no camera changes. The driver runs a small HTTP server on the controller that fetches the JPEG from Protect with the API key. Its address is shown in <b>Relay Snapshot URL</b>. The port is automatic (18000 plus the device ID's last three digits). Set <b>Relay Port</b> if that port clashes with something else.</li>
+  <li><b>Camera Direct (Anonymous Snapshot)</b> uses <code>http://&lt;camera-ip&gt;/snap.jpeg</code>. Turn on <i>Anonymous Snapshot</i> for this camera in Protect, then enter <b>Camera IP (Direct Snapshot)</b>.</li>
+  </ul></li>
+<li>Run the <b>Test Snapshot</b> action. The Lua output shows OK and the image size, or the error.</li>
+<li>Refresh Navigators.</li>
+</ol>
+
+<h2>Video Transport</h2>
+<p><b>RTSP (7447)</b> is the default. It uses Protect's unencrypted RTSP port, which all Control4 clients can play. <b>RTSPS (7441)</b> uses the encrypted link Protect generates. Use it only if your clients play RTSPS.</p>
+<p><b>Manual Stream URL</b> overrides the API streams with a URL you type, for example one copied from Protect. Use it if you do not want to give the driver an API key. Snapshots then need Camera Direct mode.</p>
+
+<h2>Legacy clients and Composer Camera Test</h2>
+<p>Current Navigators get full URLs from the driver through the dynamic stream and snapshot API. Older clients and Composer's Camera Test build URLs from the camera proxy's Address and port fields instead. For those, set the proxy's address and ports as follows:</p>
+<ul>
+<li>Snapshot in Relay mode: Address = controller IP, HTTP Port = relay port.</li>
+<li>Snapshot in Direct mode: Address = camera IP, HTTP Port = 80.</li>
+<li>Video: Address = console IP, RTSP Port = 7447.</li>
+</ul>
+<p>The relay and the video cannot share one address, so with legacy clients you get either snapshots or video through those fields, not both. Current clients are not affected.</p>
+
+<h2>Actions</h2>
+<ul>
+<li><b>Refresh Camera List</b>: reloads the cameras from Protect.</li>
+<li><b>Refresh Stream URLs</b>: reads the RTSP links again. Use it after re-sharing streams in Protect. The driver also does this every 6 hours.</li>
+<li><b>Test Snapshot</b>: fetches the current snapshot URL and logs the result.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<ul>
+<li><i>API key rejected</i>: the key was deleted or has no Protect access. Create a new one.</li>
+<li><i>No RTSP streams available</i>: share the streams by hand in Protect (camera &rarr; Settings &rarr; Advanced &rarr; RTSP), then run Refresh Stream URLs.</li>
+<li>Snapshots fail but video works: check the relay port isn't firewalled between the touchscreens and the controller, or switch to Camera Direct.</li>
+<li>Set <b>Debug Mode</b> to On to log every request in the Lua output window.</li>
+</ul>
+<p>Version 1.0.0</p>
+</body>
+</html>
