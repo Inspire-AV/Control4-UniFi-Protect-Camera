@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <devicedata>
   <copyright>Copyright 2026 Inspire AV. All rights reserved.</copyright>
   <creator>Inspire AV</creator>
@@ -5,14 +6,15 @@
   <name>UniFi Protect Camera</name>
   <model>UniFi Protect Camera</model>
   <created>12/11/2026 12:00 PM</created>
-  <modified>12/11/2026 12:00 PM</modified>
-  <version>1</version>
+  <modified>12/12/2026 12:00 PM</modified>
+  <version>3</version>
   <control>lua_gen</control>
   <controlmethod>ip</controlmethod>
   <driver>DriverWorks</driver>
-  <combo>true</combo>
   <minimum_os_version>3.3.0</minimum_os_version>
-  <search_type>c4:camera</search_type>
+  <composer_categories>
+    <category>Cameras</category>
+  </composer_categories>
   <proxies qty="1">
     <proxy proxybindingid="5001" name="UniFi Camera" primary="True">camera</proxy>
   </proxies>

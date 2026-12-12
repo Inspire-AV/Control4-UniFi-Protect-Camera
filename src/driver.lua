@@ -15,7 +15,7 @@
   answered too, for Composer's Camera Test screen and older clients.
 --]]
 
-DRIVER_VERSION = "1.0.0"
+DRIVER_VERSION = "1.0.2"
 CAMERA_BINDING = 5001
 RELAY_ID = "unifi_snap_relay"
 
@@ -554,10 +554,7 @@ local function rtspQueryString()
   return u:match("^rtsps?://[^/]+/(.*)$") or ""
 end
 
-function ReceivedFromProxy(idBinding, strCommand, tParams)
-  if idBinding ~= CAMERA_BINDING then return end
-  dbg("FromProxy: " .. tostring(strCommand))
-
+local function handleCameraRequest(strCommand, tParams)
   if strCommand == "GET_STREAM_URLS" then
     return getStreamUrlsXml(tParams)
 
@@ -575,6 +572,47 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
   elseif strCommand == "GET_MJPEG_QUERY_STRING" or strCommand == "GET_MJPEG_QUERY" then
     return "<mjpeg_query_string></mjpeg_query_string>"
   end
+  return nil
+end
+
+local function safeCameraRequest(source, strCommand, tParams)
+  dbg(source .. ": " .. tostring(strCommand))
+  local ok, res = pcall(handleCameraRequest, strCommand, tParams or {})
+  if not ok then
+    log(source .. " " .. tostring(strCommand) .. " failed: " .. tostring(res))
+    return ""
+  end
+  if res then dbg(source .. " reply: " .. res) end
+  return res
+end
+
+-- Navigators (touchscreens, app, OSD) ask for URLs through UIRequest.
+function UIRequest(strCommand, tParams)
+  return safeCameraRequest("UIRequest", strCommand, tParams) or ""
+end
+
+-- Composer's Camera Test and the proxy itself may ask through the proxy binding.
+function ReceivedFromProxy(idBinding, strCommand, tParams)
+  if idBinding ~= CAMERA_BINDING then return end
+  return safeCameraRequest("FromProxy", strCommand, tParams)
+end
+
+-- Clients that don't use the dynamic URL API build snapshot URLs from the
+-- camera proxy's Address and HTTP Port, so point those at the snapshot source.
+function PushLegacyAddress()
+  local host, port
+  if snapshotMode() == "direct" then
+    host = trim(Properties["Camera IP (Direct Snapshot)"])
+    port = 80
+  else
+    host = C4:GetControllerNetworkAddress()
+    port = gRelay.port
+  end
+  if not host or host == "" or not port then return end
+  dbg("Proxy address -> " .. host .. ":" .. tostring(port))
+  pcall(C4.SendToProxy, C4, CAMERA_BINDING, "ADDRESS_CHANGED", { ADDRESS = host }, "NOTIFY")
+  pcall(C4.SendToProxy, C4, CAMERA_BINDING, "HTTP_PORT_CHANGED", { PORT = tostring(port) }, "NOTIFY")
+  pcall(C4.SendToProxy, C4, CAMERA_BINDING, "AUTHENTICATION_REQUIRED_CHANGED", { REQUIRED = "False" }, "NOTIFY")
 end
 
 ---------------------------------------------------------------------------
@@ -607,9 +645,11 @@ function OnPropertyChanged(strProperty)
 
   elseif strProperty == "Snapshot Source" or strProperty == "Relay Port (0 = Auto)" then
     startRelay()
+    PushLegacyAddress()
     notifyUrlsChanged()
 
   elseif strProperty == "Camera IP (Direct Snapshot)" then
+    PushLegacyAddress()
     notifyUrlsChanged()
 
   elseif strProperty == "Snapshot Quality" then
@@ -631,7 +671,12 @@ function OnDriverLateInit()
   C4:UpdateProperty("Camera ID", cameraId())
   gInitDone = true
 
+  -- Tell the camera proxy that Navigators must ask this driver for URLs.
+  pcall(C4.SendToProxy, C4, CAMERA_BINDING, "DYNAMIC_CAPABILITIES_CHANGED",
+    { requires_dynamic_stream_urls = "true", requires_dynamic_snapshot_urls = "true" }, "NOTIFY")
+
   startRelay()
+  PushLegacyAddress()
 
   if apiConfigured() then
     RefreshCameras()

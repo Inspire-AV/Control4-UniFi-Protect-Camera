@@ -31,14 +31,8 @@
 <p><b>RTSP (7447)</b> is the default. It uses Protect's unencrypted RTSP port, which all Control4 clients can play. <b>RTSPS (7441)</b> uses the encrypted link Protect generates. Use it only if your clients play RTSPS.</p>
 <p><b>Manual Stream URL</b> overrides the API streams with a URL you type, for example one copied from Protect. Use it if you do not want to give the driver an API key. Snapshots then need Camera Direct mode.</p>
 
-<h2>Legacy clients and Composer Camera Test</h2>
-<p>Current Navigators get full URLs from the driver through the dynamic stream and snapshot API. Older clients and Composer's Camera Test build URLs from the camera proxy's Address and port fields instead. For those, set the proxy's address and ports as follows:</p>
-<ul>
-<li>Snapshot in Relay mode: Address = controller IP, HTTP Port = relay port.</li>
-<li>Snapshot in Direct mode: Address = camera IP, HTTP Port = 80.</li>
-<li>Video: Address = console IP, RTSP Port = 7447.</li>
-</ul>
-<p>The relay and the video cannot share one address, so with legacy clients you get either snapshots or video through those fields, not both. Current clients are not affected.</p>
+<h2>Camera Address field</h2>
+<p>Navigators get full URLs from the driver. The driver also sets the camera's Address and HTTP Port fields for clients that build snapshot URLs from them. In Relay mode that's the controller's IP and the relay port. In Direct mode it's the camera's IP and port 80. Leave those fields as the driver sets them.</p>
 
 <h2>Actions</h2>
 <ul>
@@ -54,6 +48,6 @@
 <li>Snapshots fail but video works: check the relay port isn't firewalled between the touchscreens and the controller, or switch to Camera Direct.</li>
 <li>Set <b>Debug Mode</b> to On to log every request in the Lua output window.</li>
 </ul>
-<p>Version 1.0.0</p>
+<p>Version 1.0.2</p>
 </body>
 </html>
